@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Foundations - Player Board</title>
+    <style>
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            margin: 0;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .print-button {
+            display: block;
+            margin: 20px auto;
+            padding: 15px 40px;
+            background: white;
+            color: #764ba2;
+            border: 3px solid #764ba2;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .print-button:hover {
+            background: #764ba2;
+            color: white;
+        }
+        
+        .player-board {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+            page-break-after: always;
+        }
+        
+        .board-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .board-title {
+            font-size: 36px;
+            color: #764ba2;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+        
+        .player-name {
+            margin-top: 15px;
+            font-size: 20px;
+            color: #666;
+            border-bottom: 2px solid #333;
+            display: inline-block;
+            padding: 5px 40px;
+        }
+        
+        .tracks-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .track {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #333;
+        }
+        
+        .track-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #333;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .track-scale {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .track-box {
+            width: 35px;
+            height: 35px;
+            border: 2px solid #333;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            border-radius: 4px;
+        }
+        
+        .innovation { border-color: #3498db; background: #e3f2fd; }
+        .stability { border-color: #27ae60; background: #e8f5e9; }
+        .production { border-color: #e67e22; background: #fff3e0; }
+        .culture { border-color: #9b59b6; background: #f3e5f5; }
+        
+        .institutions-area {
+            margin-top: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #333;
+        }
+        
+        .institutions-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 20px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+        
+        .institution-slots {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        
+        .institution-slot {
+            height: 180px;
+            border: 3px dashed #999;
+            border-radius: 8px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: #999;
+            font-weight: bold;
+        }
+        
+        .population-area {
+            margin-top: 30px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #333;
+        }
+        
+        .population-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .population-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+        
+        .population-group {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+            border: 2px solid #333;
+        }
+        
+        .population-group.blue { background: #bbdefb; }
+        .population-group.red { background: #ffcdd2; }
+        .population-group.yellow { background: #fff9c4; }
+        .population-group.green { background: #c8e6c9; }
+        
+        .population-label {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+        
+        .population-count {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .resources-area {
+            margin-top: 20px;
+            display: flex;
+            justify-content: space-around;
+            background: #fffbea;
+            padding: 20px;
+            border-radius: 10px;
+            border: 3px solid #f39c12;
+        }
+        
+        .resource-box {
+            text-align: center;
+        }
+        
+        .resource-label {
+            font-weight: bold;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .resource-value {
+            font-size: 36px;
+            color: #f39c12;
+            font-weight: bold;
+        }
+        
+        .setup-guide {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            margin-bottom: 30px;
+        }
+        
+        .setup-title {
+            font-size: 32px;
+            color: #764ba2;
+            text-align: center;
+            margin-bottom: 30px;
+            text-transform: uppercase;
+        }
+        
+        .setup-section {
+            margin-bottom: 30px;
+        }
+        
+        .setup-section h3 {
+            color: #667eea;
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        
+        .setup-steps {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .setup-steps ol {
+            margin: 0;
+            padding-left: 25px;
+        }
+        
+        .setup-steps li {
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+        
+        .visual-layout {
+            background: #f0f0f0;
+            padding: 30px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .layout-diagram {
+            display: grid;
+            grid-template-columns: 1fr 2fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .layout-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #333;
+            min-height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            text-align: center;
+        }
+        
+        .layout-player {
+            background: #e3f2fd;
+        }
+        
+        .layout-shared {
+            background: #fff3e0;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .print-button {
+                display: none;
+            }
+            .player-board {
+                box-shadow: none;
+                margin: 0;
+                padding: 20px;
+            }
+            .setup-guide {
+                page-break-before: always;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="print-button" onclick="window.print()">🖨️ Print Player Boards & Setup Guide</button>
+        
+        <!-- Player Board Template -->
+        <div class="player-board">
+            <div class="board-header">
+                <h1 class="board-title">Foundations</h1>
+                <div class="player-name">Player Name: ___________________</div>
+            </div>
+            
+            <div class="tracks-container">
+                <div class="track">
+                    <div class="track-title innovation">💡 Innovation</div>
+                    <div class="track-scale">
+                        <div class="track-box">0</div>
+                        <div class="track-box">1</div>
+                        <div class="track-box">2</div>
+                        <div class="track-box">3</div>
+                        <div class="track-box">4</div>
+                        <div class="track-box">5</div>
+                        <div class="track-box">6</div>
+                        <div class="track-box">7</div>
+                        <div class="track-box">8</div>
+                        <div class="track-box">9</div>
+                        <div class="track-box">10</div>
+                    </div>
+                </div>
+                
+                <div class="track">
+                    <div class="track-title stability">⚖️ Stability</div>
+                    <div class="track-scale">
+                        <div class="track-box">0</div>
+                        <div class="track-box">1</div>
+                        <div class="track-box">2</div>
+                        <div class="track-box">3</div>
+                        <div class="track-box">4</div>
+                        <div class="track-box">5</div>
+                        <div class="track-box">6</div>
+                        <div class="track-box">7</div>
+                        <div class="track-box">8</div>
+                        <div class="track-box">9</div>
+                        <div class="track-box">10</div>
+                    </div>
+                </div>
+                
+                <div class="track">
+                    <div class="track-title production">🏭 Production</div>
+                    <div class="track-scale">
+                        <div class="track-box">0</div>
+                        <div class="track-box">1</div>
+                        <div class="track-box">2</div>
+                        <div class="track-box">3</div>
+                        <div class="track-box">4</div>
+                        <div class="track-box">5</div>
+                        <div class="track-box">6</div>
+                        <div class="track-box">7</div>
+                        <div class="track-box">8</div>
+                        <div class="track-box">9</div>
+                        <div class="track-box">10</div>
+                    </div>
+                </div>
+                
+                <div class="track">
+                    <div class="track-title culture">🎭 Culture</div>
+                    <div class="track-scale">
+                        <div class="track-box">0</div>
+                        <div class="track-box">1</div>
+                        <div class="track-box">2</div>
+                        <div class="track-box">3</div>
+                        <div class="track-box">4</div>
+                        <div class="track-box">5</div>
+                        <div class="track-box">6</div>
+                        <div class="track-box">7</div>
+                        <div class="track-box">8</div>
+                        <div class="track-box">9</div>
+                        <div class="track-box">10</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="institutions-area">
+                <div class="institutions-title">🏛️ Your Institutions (8 Slots)</div>
+                <div class="institution-slots">
+                    <div class="institution-slot">SLOT 1<br>Empty</div>
+                    <div class="institution-slot">SLOT 2<br>Empty</div>
+                    <div class="institution-slot">SLOT 3<br>Empty</div>
+                    <div class="institution-slot">SLOT 4<br>Empty</div>
+                    <div class="institution-slot">SLOT 5<br>Empty</div>
+                    <div class="institution-slot">SLOT 6<br>Empty</div>
+                    <div class="institution-slot">SLOT 7<br>Empty</div>
+                    <div class="institution-slot">SLOT 8<br>Empty</div>
+                </div>
+            </div>
+            
+            <div class="population-area">
+                <div class="population-title">👥 Population Groups (20 tokens total - 5 each color)</div>
+                <div class="population-grid">
+                    <div class="population-group blue">
+                        <div class="population-label">Blue</div>
+                        <div class="population-count">5 tokens</div>
+                    </div>
+                    <div class="population-group red">
+                        <div class="population-label">Red</div>
+                        <div class="population-count">5 tokens</div>
+                    </div>
+                    <div class="population-group yellow">
+                        <div class="population-label">Yellow</div>
+                        <div class="population-count">5 tokens</div>
+                    </div>
+                    <div class="population-group green">
+                        <div class="population-label">Green</div>
+                        <div class="population-count">5 tokens</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="resources-area">
+                <div class="resource-box">
+                    <div class="resource-label">⭐ Progress Tokens</div>
+                    <div class="resource-value">___</div>
+                </div>
+                <div class="resource-box">
+                    <div class="resource-label">🏆 Current Score</div>
+                    <div class="resource-value">___</div>
+                </div>
+                <div class="resource-box">
+                    <div class="resource-label">✅ Achievements</div>
+                    <div class="resource-value">___</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Setup Guide -->
+        <div class="setup-guide">
+            <h2 class="setup-title">Game Setup Guide</h2>
+            
+            <div class="setup-section">
+                <h3>📋 Step-by-Step Setup</h3>
+                <div class="setup-steps">
+                    <ol>
+                        <li><strong>Give each player:</strong>
+                            <ul>
+                                <li>1 Player Board (print one per player)</li>
+                                <li>20 Population tokens (5 blue, 5 red, 5 yellow, 5 green)</li>
+                                <li>5 Progress tokens to start</li>
+                                <li>1 marker or token for each development track</li>
+                            </ul>
+                        </li>
+                        <li><strong>Prepare shared components:</strong>
+                            <ul>
+                                <li>Shuffle the Institution deck and deal 3 cards to each player</li>
+                                <li>Place remaining Institution cards face-down as a draw pile</li>
+                                <li>Shuffle Crisis deck and place face-down</li>
+                                <li>Shuffle Achievement deck and reveal 4 cards face-up (available goals)</li>
+                                <li>Set Round Tracker to Round 1</li>
+                            </ul>
+                        </li>
+                        <li><strong>Set starting positions:</strong>
+                            <ul>
+                                <li>All players start with all 4 tracks at level 0</li>
+                                <li>All population tokens begin in each player's "pool" (ready to be trained/used)</li>
+                            </ul>
+                        </li>
+                        <li><strong>Determine starting player</strong> randomly (youngest player, roll dice, etc.)</li>
+                        <li><strong>You're ready to play!</strong> Starting player takes the first turn</li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="visual-layout">
+                <h3 style="color: #764ba2; margin-top: 0;">Table Layout Example</h3>
+                <div class="layout-diagram">
+                    <div class="layout-box layout-player">
+                        <div>
+                            <strong>PLAYER 1</strong><br>
+                            Player Board<br>
+                            Tokens<br>
+                            Hand of Cards
+                        </div>
+                    </div>
+                    <div class="layout-box layout-shared">
+                        <div>
+                            <strong>SHARED AREA</strong><br>
+                            Institution Draw Pile<br>
+                            Crisis Deck<br>
+                            Achievement Cards (4 visible)<br>
+                            Round Tracker<br>
+                            Extra Progress Tokens
+                        </div>
+                    </div>
+                    <div class="layout-box layout-player">
+                        <div>
+                            <strong>PLAYER 2</strong><br>
+                            Player Board<br>
+                            Tokens<br>
+                            Hand of Cards
+                        </div>
+                    </div>
+                </div>
+                <p style="margin-top: 20px; color: #666; font-style: italic;">
+                    For 3-4 players, arrange player boards around the shared area. For team play (4-6 players), seat teammates next to each other.
+                </p>
+            </div>
+            
+            <div class="setup-section">
+                <h3>🎯 Quick Reference: Turn Structure</h3>
+                <div class="setup-steps">
+                    <ol>
+                        <li><strong>DEVELOPMENT PHASE</strong> - Each player takes 2 actions:
+                            <ul>
+                                <li>Build Institution (pay cost, place card)</li>
+                                <li>Advance Track (activate institution, gain benefit)</li>
+                                <li>Gather Progress (take 3 Progress tokens)</li>
+                                <li>Train Population (ready 2 population tokens)</li>
+                                <li>Upgrade Institution (replace existing card)</li>
+                            </ul>
+                        </li>
+                        <li><strong>CRISIS PHASE</strong> - All players work together:
+                            <ul>
+                                <li>Draw and reveal Crisis card</li>
+                                <li>Players take turns contributing (activate institutions)</li>
+                                <li>Check if requirements met (if failed, everyone loses!)</li>
+                                <li>Distribute any bonuses</li>
+                            </ul>
+                        </li>
+                        <li><strong>REFRESH PHASE</strong>:
+                            <ul>
+                                <li>Return exhausted population tokens to pool</li>
+                                <li>Ready all institutions</li>
+                                <li>Advance Round Tracker</li>
+                                <li>Pass starting player token clockwise</li>
+                            </ul>
+                        </li>
+                    </ol>
+                </div>
+            </div>
+            
+            <div class="setup-section">
+                <h3>💡 First Game Tips</h3>
+                <div class="setup-steps">
+                    <ul style="list-style: none; padding-left: 0;">
+                        <li>✓ <strong>Start small:</strong> 2-3 players for your first game makes learning easier</li>
+                        <li>✓ <strong>Read one full turn:</strong> Walk through Development, Crisis, and Refresh phases before starting</li>
+                        <li>✓ <strong>Communicate during crises:</strong> Discuss who can contribute what before committing</li>
+                        <li>✓ <strong>Don't rush:</strong> First game takes longer as you learn - that's normal!</li>
+                        <li>✓ <strong>Balance is key:</strong> You need to help the group survive BUT also compete to win</li>
+                        <li>✓ <strong>Experiment:</strong> Try different strategies - restrictive vs. open institutions</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="background: #e8f5e9; padding: 20px; border-radius: 8px; margin-top: 30px; border: 2px solid #27ae60;">
+                <h3 style="color: #27ae60; margin-top: 0; text-align: center;">🎮 Game Length Options</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; text-align: center;">
+                    <div>
+                        <strong>Quick Game</strong><br>
+                        6 rounds<br>
+                        30-40 min
+                    </div>
+                    <div>
+                        <strong>Standard Game</strong><br>
+                        10 rounds<br>
+                        45-60 min
+                    </div>
+                    <div>
+                        <strong>Epic Game</strong><br>
+                        12 rounds<br>
+                        75-90 min
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <button class="print-button" onclick="window.print()">🖨️ Print Player Boards & Setup Guide</button>
+        
+        <div style="text-align: center; margin: 40px 0; color: white;">
+            <p style="font-size: 18px; margin: 0;">
+                <strong>FOUNDATIONS</strong> - Build civilizations. Foster inclusion. Survive together. Win alone.
+            </p>
+        </div>
+    </div>
+</body>
+</html>
